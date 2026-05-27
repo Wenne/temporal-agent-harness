@@ -93,8 +93,9 @@ func TestSuggestionModelForProvider(t *testing.T) {
 	}{
 		{"openai", "gpt-4o-mini", "openai"},
 		{"anthropic", "claude-haiku-4-5-20251001", "anthropic"},
+		{"deepseek", "deepseek-v4-flash", "deepseek"},
 		{"google", "gpt-4o-mini", "openai"}, // falls back to openai
-		{"", "gpt-4o-mini", "openai"},        // default
+		{"", "gpt-4o-mini", "openai"},       // default
 	}
 
 	for _, tt := range tests {

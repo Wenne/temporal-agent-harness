@@ -33,6 +33,10 @@ func TestDetectProvider(t *testing.T) {
 		{"claude-3-haiku-20240307", "anthropic"},
 		{"claude-3.5-sonnet", "anthropic"},
 		{"Claude-3-opus", "anthropic"},
+		{"deepseek-v4-flash", "deepseek"},
+		{"deepseek-v4-pro", "deepseek"},
+		{"deepseek-chat", "deepseek"},
+		{"deepseek-reasoner", "deepseek"},
 
 		// Google Gemini models
 		{"gemini-pro", "google"},

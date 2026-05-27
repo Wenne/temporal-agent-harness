@@ -21,6 +21,7 @@ import (
 	"github.com/google/uuid"
 	"go.temporal.io/sdk/client"
 
+	"github.com/mfateev/temporal-agent-harness/internal/cli"
 	"github.com/mfateev/temporal-agent-harness/internal/models"
 	"github.com/mfateev/temporal-agent-harness/internal/workflow"
 )
@@ -80,10 +81,15 @@ func cmdStart(args []string) {
 	fs := flag.NewFlagSet("start", flag.ExitOnError)
 	message := fs.String("message", "", "User message to send to the agent (required)")
 	model := fs.String("model", "gpt-4o-mini", "LLM model to use")
+	provider := fs.String("provider", "", "LLM provider override (openai, anthropic, deepseek)")
 	fs.Parse(args)
 
 	if *message == "" {
 		log.Fatal("Error: --message is required\n\nUsage: client start --message \"Your message here\"")
+	}
+	resolvedProvider := *provider
+	if resolvedProvider == "" {
+		resolvedProvider = cli.DetectProvider(*model)
 	}
 
 	c := dialTemporal()
@@ -101,12 +107,13 @@ func cmdStart(args []string) {
 		UserMessage:    *message,
 		Config: models.SessionConfiguration{
 			Model: models.ModelConfig{
+				Provider:      resolvedProvider,
 				Model:         *model,
 				Temperature:   0.7,
 				MaxTokens:     4096,
 				ContextWindow: 128000,
 			},
-			Tools: models.DefaultToolsConfig(),
+			Tools:         models.DefaultToolsConfig(),
 			Cwd:           cwd,
 			SessionSource: "cli",
 		},

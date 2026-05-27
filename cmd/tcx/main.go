@@ -48,7 +48,7 @@ func main() {
 	message := flag.String("m", "", "Initial message (starts new workflow, skips session picker)")
 	message2 := flag.String("message", "", "Initial message (alias for -m)")
 	model := flag.String("model", "gpt-4o-mini", "LLM model to use")
-	provider := flag.String("provider", "", "LLM provider override (openai, anthropic, google)")
+	provider := flag.String("provider", "", "LLM provider override (openai, anthropic, deepseek, google)")
 	temporalHost := flag.String("temporal-host", "", "Temporal server address (overrides envconfig/env vars)")
 	noMarkdown := flag.Bool("no-markdown", false, "Disable markdown rendering")
 	noColor := flag.Bool("no-color", false, "Disable colored output")

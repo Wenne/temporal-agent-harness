@@ -82,6 +82,8 @@ func SuggestionModelForProvider(provider string) (model string, resolvedProvider
 	switch strings.ToLower(provider) {
 	case "anthropic":
 		return "claude-haiku-4-5-20251001", "anthropic"
+	case "deepseek":
+		return "deepseek-v4-flash", "deepseek"
 	default:
 		return "gpt-4o-mini", "openai"
 	}

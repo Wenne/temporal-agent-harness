@@ -41,7 +41,9 @@ temporal server start-dev
 export OPENAI_API_KEY=sk-...
 # Or Anthropic:
 export ANTHROPIC_API_KEY=sk-ant-...
-# Or both (worker supports both providers)
+# Or DeepSeek:
+export DEEPSEEK_API_KEY=sk-...
+# Or multiple providers
 ./worker
 
 # 3. Run tcx (terminal 3)
@@ -49,6 +51,8 @@ export ANTHROPIC_API_KEY=sk-ant-...
 ./tcx -m "List files in the current directory"
 # Or Anthropic:
 ./tcx --provider anthropic --model claude-sonnet-4.5-20250929 -m "List files"
+# Or DeepSeek:
+./tcx --provider deepseek --model deepseek-v4-flash -m "List files"
 ```
 
 Or start an interactive session:
@@ -95,7 +99,7 @@ tcx [flags]
 
   -m, --message string       Initial message
   --session string            Resume existing session
-  --provider string           LLM provider: openai (default) | anthropic
+  --provider string           LLM provider: openai (default) | anthropic | deepseek
   --model string              LLM model (default: gpt-4o-mini for OpenAI, claude-sonnet-4.5-20250929 for Anthropic)
   --approval-mode string      unless-trusted | never | on-failure
   --full-auto                 Alias for --approval-mode never
@@ -124,6 +128,10 @@ tcx [flags]
 - `claude-3-5-haiku-20241022` - Claude 3.5 Haiku
 - `claude-3-opus-20240229` - Claude 3 Opus (legacy)
 - `claude-3-haiku-20240307` - Claude 3 Haiku (legacy)
+
+**DeepSeek:**
+- `deepseek-v4-flash` - Fast DeepSeek model
+- `deepseek-v4-pro` - Higher-capability DeepSeek model
 
 ## Testing
 

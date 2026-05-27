@@ -4,7 +4,7 @@ import "strings"
 
 // DetectProvider returns the provider name inferred from a model name string.
 // Returns "openai" for GPT/o-series models, "anthropic" for Claude models,
-// and "openai" as the fallback default.
+// "deepseek" for DeepSeek models, and "openai" as the fallback default.
 func DetectProvider(model string) string {
 	m := strings.ToLower(model)
 
@@ -22,6 +22,10 @@ func DetectProvider(model string) string {
 	// Anthropic models
 	if strings.HasPrefix(m, "claude-") {
 		return "anthropic"
+	}
+
+	if strings.HasPrefix(m, "deepseek-") {
+		return "deepseek"
 	}
 
 	// Google models

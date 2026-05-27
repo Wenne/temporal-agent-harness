@@ -2,7 +2,7 @@
 //
 // These tests are self-contained: TestMain starts a Temporal dev server on a
 // non-standard port (17233) and an in-process worker. No external services
-// need to be running except an LLM provider (OPENAI_API_KEY or ANTHROPIC_API_KEY).
+// need to be running except an LLM provider API key.
 //
 // The non-standard port avoids collisions with a dev server on the default 7233.
 package e2e
@@ -39,7 +39,7 @@ import (
 const (
 	TaskQueue       = "temporal-agent-harness"
 	TestHostPort    = "localhost:17233" // Non-standard port to avoid collisions
-	TestUIPort      = "17234"          // UI port (also non-standard)
+	TestUIPort      = "17234"           // UI port (also non-standard)
 	WorkflowTimeout = 3 * time.Minute
 	CheapModel      = "gpt-4o-mini"
 )
@@ -71,8 +71,8 @@ func cleanupTcxBinary() {
 
 func TestMain(m *testing.M) {
 	// Skip everything if no LLM provider key is set.
-	if os.Getenv("OPENAI_API_KEY") == "" && os.Getenv("ANTHROPIC_API_KEY") == "" {
-		log.Println("E2E: No LLM provider key set (OPENAI_API_KEY or ANTHROPIC_API_KEY), skipping E2E tests")
+	if os.Getenv("OPENAI_API_KEY") == "" && os.Getenv("ANTHROPIC_API_KEY") == "" && os.Getenv("DEEPSEEK_API_KEY") == "" {
+		log.Println("E2E: No LLM provider key set (OPENAI_API_KEY, ANTHROPIC_API_KEY, or DEEPSEEK_API_KEY), skipping E2E tests")
 		os.Exit(0)
 	}
 
@@ -728,7 +728,7 @@ func TestAgenticWorkflow_SingleTurn(t *testing.T) {
 	input := workflow.WorkflowInput{
 		ConversationID: workflowID,
 		UserMessage:    "Say hello in exactly 3 words. Do not use any tools.",
-		Config: testSessionConfig(100, models.ToolsConfig{}),
+		Config:         testSessionConfig(100, models.ToolsConfig{}),
 	}
 
 	t.Logf("Starting workflow: %s", workflowID)
@@ -1039,7 +1039,7 @@ func TestAgenticWorkflow_QueryHistory(t *testing.T) {
 	input := workflow.WorkflowInput{
 		ConversationID: workflowID,
 		UserMessage:    "Say 'hello world'. Do not use any tools.",
-		Config: testSessionConfig(100, models.ToolsConfig{}),
+		Config:         testSessionConfig(100, models.ToolsConfig{}),
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), WorkflowTimeout)
@@ -1079,7 +1079,7 @@ func TestAgenticWorkflow_MultiTurnInteractive(t *testing.T) {
 	input := workflow.WorkflowInput{
 		ConversationID: workflowID,
 		UserMessage:    "What is 2 + 2? Answer with just the number. Do not use any tools.",
-		Config: testSessionConfig(100, models.ToolsConfig{}),
+		Config:         testSessionConfig(100, models.ToolsConfig{}),
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), WorkflowTimeout)
@@ -1123,7 +1123,7 @@ func TestAgenticWorkflow_Shutdown(t *testing.T) {
 	input := workflow.WorkflowInput{
 		ConversationID: workflowID,
 		UserMessage:    "Say 'goodbye'. Do not use any tools.",
-		Config: testSessionConfig(100, models.ToolsConfig{}),
+		Config:         testSessionConfig(100, models.ToolsConfig{}),
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), WorkflowTimeout)
@@ -1438,7 +1438,7 @@ func TestAgenticWorkflow_ManualCompact(t *testing.T) {
 		ConversationID: workflowID,
 		// Generate enough content for compaction to have something to work with.
 		UserMessage: "Write a short paragraph (at least 100 words) about the importance of testing software. Do not use any tools.",
-		Config: testSessionConfig(1000, models.ToolsConfig{}),
+		Config:      testSessionConfig(1000, models.ToolsConfig{}),
 	}
 
 	t.Logf("Starting manual compaction test: %s", workflowID)
@@ -1814,7 +1814,7 @@ func TestAgenticWorkflow_SuggestionDisabledE2E(t *testing.T) {
 	input := workflow.WorkflowInput{
 		ConversationID: workflowID,
 		UserMessage:    "Say hello in exactly 3 words. Do not use any tools.",
-		Config: testSessionConfig(100, models.ToolsConfig{}),
+		Config:         testSessionConfig(100, models.ToolsConfig{}),
 		// testSessionConfig already sets DisableSuggestions: true
 	}
 
@@ -1846,7 +1846,7 @@ func TestAgenticWorkflow_SuggestionDisabledE2E(t *testing.T) {
 // TestFetchAvailableModels_E2E verifies that FetchAvailableModels returns real
 // models from the provider APIs. It checks:
 // - At least one model is returned from each configured provider
-// - Results are sorted (anthropic before openai)
+// - Results are sorted by provider
 // - Anthropic models have DisplayName set
 // - OpenAI models are filtered to chat-capable models only
 func TestFetchAvailableModels_E2E(t *testing.T) {
@@ -1858,7 +1858,8 @@ func TestFetchAvailableModels_E2E(t *testing.T) {
 
 	hasOpenAI := os.Getenv("OPENAI_API_KEY") != ""
 	hasAnthropic := os.Getenv("ANTHROPIC_API_KEY") != ""
-	if !hasOpenAI && !hasAnthropic {
+	hasDeepSeek := os.Getenv("DEEPSEEK_API_KEY") != ""
+	if !hasOpenAI && !hasAnthropic && !hasDeepSeek {
 		t.Skip("No LLM provider key set, skipping")
 	}
 
@@ -1910,6 +1911,10 @@ func TestFetchAvailableModels_E2E(t *testing.T) {
 				assert.NotEmpty(t, m.DisplayName, "Anthropic models should have DisplayName: %s", m.ID)
 			}
 		}
+	}
+
+	if hasDeepSeek {
+		assert.Greater(t, providerCounts["deepseek"], 0, "Should have DeepSeek models when DEEPSEEK_API_KEY is set")
 	}
 
 	// Verify sort order: anthropic before openai

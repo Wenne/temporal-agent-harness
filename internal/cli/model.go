@@ -37,6 +37,8 @@ func defaultModelOptions() []modelOption {
 		{Provider: "anthropic", Model: "claude-opus-4-5"},
 		{Provider: "anthropic", Model: "claude-sonnet-4.5-20250929"},
 		{Provider: "anthropic", Model: "claude-sonnet-4-0"},
+		{Provider: "deepseek", Model: "deepseek-v4-flash"},
+		{Provider: "deepseek", Model: "deepseek-v4-pro"},
 	}
 }
 
@@ -80,8 +82,8 @@ const (
 type State int
 
 const (
-	StateStartup            State = iota
-	StateSessionPicker // waiting for user to pick or create a session
+	StateStartup       State = iota
+	StateSessionPicker       // waiting for user to pick or create a session
 	StateInput
 	StateWatching
 	StateApproval
@@ -110,7 +112,7 @@ type Config struct {
 	MemoryDbPath  string // Override memory SQLite DB path
 
 	// TUI settings
-	Provider           string // LLM provider (openai, anthropic, google)
+	Provider           string // LLM provider (openai, anthropic, deepseek, google)
 	Inline             bool   // Disable alt-screen mode
 	DisableSuggestions bool   // Disable prompt suggestions
 
@@ -1454,7 +1456,7 @@ func (m *Model) handleInputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		m.viewport.Height = vpHeight
 	}
-	
+
 	// Route scroll keys to viewport (textarea is single-line, doesn't need them)
 	if m.isScrollKey(msg) {
 		var vpCmd tea.Cmd
@@ -2294,7 +2296,7 @@ func (m *Model) stopWatching() {
 func (m *Model) calculateTextareaHeight() int {
 	value := m.textarea.Value()
 	lines := strings.Count(value, "\n") + 1
-	
+
 	// Minimum 3 lines for initial display, maximum MaxTextareaHeight
 	if lines < 1 {
 		lines = 1
@@ -2302,7 +2304,7 @@ func (m *Model) calculateTextareaHeight() int {
 	if lines > MaxTextareaHeight {
 		lines = MaxTextareaHeight
 	}
-	
+
 	return lines
 }
 
