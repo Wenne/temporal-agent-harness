@@ -14,7 +14,7 @@ const (
 	ItemTypeFunctionCall       ConversationItemType = "function_call"        // Codex: ResponseItem::FunctionCall
 	ItemTypeFunctionCallOutput ConversationItemType = "function_call_output" // Codex: ResponseItem::FunctionCallOutput
 	ItemTypeWebSearchCall      ConversationItemType = "web_search_call"      // Codex: ResponseItem::WebSearchCall
-	ItemTypeCompaction         ConversationItemType = "compaction"            // Codex: ResponseItem::Compaction
+	ItemTypeCompaction         ConversationItemType = "compaction"           // Codex: ResponseItem::Compaction
 
 	// Model switch developer message injected when the user switches models mid-conversation.
 	// Sent as a developer-role message so the new model has context about the transition.
@@ -22,7 +22,7 @@ const (
 
 	// Turn lifecycle markers (maps to Codex EventMsg::TurnStarted / EventMsg::TurnComplete)
 	ItemTypeTurnStarted  ConversationItemType = "turn_started"  // Codex: EventMsg::TurnStarted
-	ItemTypeTurnComplete ConversationItemType = "turn_complete"  // Codex: EventMsg::TurnComplete
+	ItemTypeTurnComplete ConversationItemType = "turn_complete" // Codex: EventMsg::TurnComplete
 )
 
 // FunctionCallOutputPayload matches Codex's FunctionCallOutputPayload.
@@ -39,10 +39,11 @@ type FunctionCallOutputPayload struct {
 // Maps to: codex-rs/core/src/protocol ResponseItem
 //
 // Variant field mapping:
-//   UserMessage:        Content
-//   AssistantMessage:   Content
-//   FunctionCall:       CallID, Name, Arguments
-//   FunctionCallOutput: CallID, Output
+//
+//	UserMessage:        Content
+//	AssistantMessage:   Content
+//	FunctionCall:       CallID, Name, Arguments
+//	FunctionCallOutput: CallID, Output
 type ConversationItem struct {
 	Type ConversationItemType `json:"type"`
 
@@ -51,7 +52,8 @@ type ConversationItem struct {
 	Seq int `json:"seq"`
 
 	// UserMessage / AssistantMessage fields
-	Content string `json:"content,omitempty"`
+	Content          string `json:"content,omitempty"`
+	ReasoningContent string `json:"reasoning_content,omitempty"`
 
 	// FunctionCall fields (Codex: ResponseItem::FunctionCall)
 	CallID    string `json:"call_id,omitempty"`
@@ -97,11 +99,11 @@ const (
 //
 // Maps to: codex-rs TokenUsageInfo
 type TokenUsage struct {
-	PromptTokens         int `json:"prompt_tokens"`
-	CompletionTokens     int `json:"completion_tokens"`
-	TotalTokens          int `json:"total_tokens"`
-	CachedTokens         int `json:"cached_tokens"`
-	CacheCreationTokens  int `json:"cache_creation_tokens,omitempty"`
+	PromptTokens        int `json:"prompt_tokens"`
+	CompletionTokens    int `json:"completion_tokens"`
+	TotalTokens         int `json:"total_tokens"`
+	CachedTokens        int `json:"cached_tokens"`
+	CacheCreationTokens int `json:"cache_creation_tokens,omitempty"`
 }
 
 // RateLimitWindow describes a single rate-limit bucket (e.g. requests or tokens).

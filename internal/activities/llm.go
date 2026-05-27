@@ -89,9 +89,9 @@ func (a *LLMActivities) ExecuteLLMCall(ctx context.Context, input LLMActivityInp
 //
 // Maps to: codex-rs/core/src/compact.rs compact operation input
 type CompactActivityInput struct {
-	Model        string                      `json:"model"`
-	Input        []models.ConversationItem   `json:"input"`
-	Instructions string                      `json:"instructions,omitempty"`
+	Model        string                    `json:"model"`
+	Input        []models.ConversationItem `json:"input"`
+	Instructions string                    `json:"instructions,omitempty"`
 }
 
 // CompactActivityOutput is the output from the compact activity.
@@ -129,9 +129,9 @@ func (a *LLMActivities) ExecuteCompact(ctx context.Context, input CompactActivit
 
 // SuggestionInput is the input for the GenerateSuggestions activity.
 type SuggestionInput struct {
-	UserMessage      string            `json:"user_message"`
-	AssistantMessage string            `json:"assistant_message"`
-	ToolSummaries    []string          `json:"tool_summaries,omitempty"`
+	UserMessage      string             `json:"user_message"`
+	AssistantMessage string             `json:"assistant_message"`
+	ToolSummaries    []string           `json:"tool_summaries,omitempty"`
 	ModelConfig      models.ModelConfig `json:"model_config"`
 }
 
@@ -179,6 +179,7 @@ func (a *LLMActivities) EstimateContextUsage(ctx context.Context, history []mode
 	totalChars := 0
 	for _, item := range history {
 		totalChars += len(item.Content)
+		totalChars += len(item.ReasoningContent)
 		totalChars += len(item.Arguments)
 		totalChars += len(item.Name)
 		if item.Output != nil {

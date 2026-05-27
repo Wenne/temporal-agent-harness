@@ -14,6 +14,7 @@ import (
 type MultiProviderClient struct {
 	openai    *OpenAIClient
 	anthropic *AnthropicClient
+	deepseek  *DeepSeekClient
 }
 
 // NewMultiProviderClient creates a client that can dispatch to multiple providers.
@@ -21,6 +22,7 @@ func NewMultiProviderClient() *MultiProviderClient {
 	return &MultiProviderClient{
 		openai:    NewOpenAIClient(),
 		anthropic: NewAnthropicClient(),
+		deepseek:  NewDeepSeekClient(),
 	}
 }
 
@@ -37,8 +39,10 @@ func (c *MultiProviderClient) Call(ctx context.Context, request LLMRequest) (LLM
 		return c.openai.Call(ctx, request)
 	case "anthropic":
 		return c.anthropic.Call(ctx, request)
+	case "deepseek":
+		return c.deepseek.Call(ctx, request)
 	default:
-		return LLMResponse{}, fmt.Errorf("unsupported LLM provider: %s (supported: openai, anthropic)", provider)
+		return LLMResponse{}, fmt.Errorf("unsupported LLM provider: %s (supported: openai, anthropic, deepseek)", provider)
 	}
 }
 
@@ -56,6 +60,8 @@ func (c *MultiProviderClient) Compact(ctx context.Context, request CompactReques
 		return resp, nil
 	case "anthropic":
 		return c.anthropic.Compact(ctx, request)
+	case "deepseek":
+		return c.deepseek.Compact(ctx, request)
 	default:
 		return c.anthropic.Compact(ctx, request)
 	}
@@ -65,6 +71,9 @@ func (c *MultiProviderClient) Compact(ctx context.Context, request CompactReques
 func detectProviderFromModel(model string) string {
 	if strings.HasPrefix(model, "claude") {
 		return "anthropic"
+	}
+	if strings.HasPrefix(model, "deepseek-") {
+		return "deepseek"
 	}
 	return "openai"
 }
@@ -79,7 +88,9 @@ func NewLLMClient(provider string) (LLMClient, error) {
 		return NewOpenAIClient(), nil
 	case "anthropic":
 		return NewAnthropicClient(), nil
+	case "deepseek":
+		return NewDeepSeekClient(), nil
 	default:
-		return nil, fmt.Errorf("unsupported LLM provider: %s (supported: openai, anthropic)", provider)
+		return nil, fmt.Errorf("unsupported LLM provider: %s (supported: openai, anthropic, deepseek)", provider)
 	}
 }

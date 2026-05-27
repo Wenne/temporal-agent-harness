@@ -279,11 +279,11 @@ func (c *AnthropicClient) convertHistoryToMessages(history []models.Conversation
 				OfToolResult: &anthropic.ToolResultBlockParam{
 					ToolUseID: item.CallID,
 					Content: []anthropic.ToolResultBlockParamContentUnion{{
-					OfText: &anthropic.TextBlockParam{
-						Text: item.Output.Content,
-					},
-				}},
-					IsError:   anthropic.Bool(isError),
+						OfText: &anthropic.TextBlockParam{
+							Text: item.Output.Content,
+						},
+					}},
+					IsError: anthropic.Bool(isError),
 				},
 			}}
 
@@ -535,7 +535,7 @@ func collectRecentUserMessages(items []models.ConversationItem, tokenBudget int)
 		}
 
 		// Estimate chars for this item
-		itemChars := len(item.Content) + len(item.Arguments)
+		itemChars := len(item.Content) + len(item.ReasoningContent) + len(item.Arguments)
 		if item.Output != nil {
 			itemChars += len(item.Output.Content)
 		}

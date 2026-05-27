@@ -50,6 +50,7 @@ func (h *InMemoryHistory) EstimateTokenCount() (int, error) {
 	totalChars := 0
 	for _, item := range h.items {
 		totalChars += len(item.Content)
+		totalChars += len(item.ReasoningContent)
 		totalChars += len(item.Name)
 		totalChars += len(item.Arguments)
 		if item.Output != nil {
