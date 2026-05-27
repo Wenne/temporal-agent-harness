@@ -1,9 +1,13 @@
 package llm
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestIsOpenAIChatModel(t *testing.T) {
@@ -126,4 +130,19 @@ func TestIsOpenAIChatModel(t *testing.T) {
 			assert.Equal(t, tt.want, got, "isOpenAIChatModel(%q)", tt.id)
 		})
 	}
+}
+
+func TestFetchDeepSeekModels(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "/models", r.URL.Path)
+		assert.Equal(t, "Bearer test-key", r.Header.Get("Authorization"))
+		_, _ = w.Write([]byte(`{"data":[{"id":"deepseek-v4-flash"},{"id":"deepseek-v4-pro"},{"id":"embedding-model"}]}`))
+	}))
+	defer server.Close()
+
+	models, err := fetchDeepSeekModels(context.Background(), "test-key", server.URL)
+	require.NoError(t, err)
+	require.Len(t, models, 2)
+	assert.Equal(t, AvailableModel{Provider: "deepseek", ID: "deepseek-v4-flash"}, models[0])
+	assert.Equal(t, AvailableModel{Provider: "deepseek", ID: "deepseek-v4-pro"}, models[1])
 }

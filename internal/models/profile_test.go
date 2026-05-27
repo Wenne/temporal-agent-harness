@@ -41,6 +41,15 @@ func TestResolve_OpenAI(t *testing.T) {
 	assert.Empty(t, profile.PromptSuffix)
 }
 
+func TestResolve_DeepSeek(t *testing.T) {
+	registry := NewDefaultRegistry()
+	profile := registry.Resolve("deepseek", "deepseek-v4-flash")
+
+	assert.Equal(t, []string{"AGENTS.override.md", "AGENTS.md"}, profile.AgentsFileNames)
+	require.NotNil(t, profile.ContextWindow)
+	assert.Equal(t, 128000, *profile.ContextWindow)
+}
+
 func TestResolve_OpenAIReasoning(t *testing.T) {
 	registry := NewDefaultRegistry()
 
@@ -86,7 +95,7 @@ func TestResolve_PromptSuffixAdditive(t *testing.T) {
 			},
 			{
 				Provider:     "test",
-				ModelPattern:  "^special-",
+				ModelPattern: "^special-",
 				PromptSuffix: "layer3",
 			},
 		},

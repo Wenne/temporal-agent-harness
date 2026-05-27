@@ -603,7 +603,7 @@ func TestSyncHistoryItems_PreservesNewTypes(t *testing.T) {
 
 	// Add more items
 	state.History.AddItem(models.ConversationItem{
-		Type: models.ItemTypeAssistantMessage, Content: "Response",
+		Type: models.ItemTypeAssistantMessage, Content: "Response", ReasoningContent: "thinking trace",
 	})
 	state.History.AddItem(models.ConversationItem{
 		Type: models.ItemTypeTurnComplete, TurnID: "turn-42",
@@ -613,6 +613,7 @@ func TestSyncHistoryItems_PreservesNewTypes(t *testing.T) {
 	state.syncHistoryItems()
 
 	assert.Len(t, state.HistoryItems, 4)
+	assert.Equal(t, "thinking trace", state.HistoryItems[2].ReasoningContent)
 	assert.Equal(t, models.ItemTypeTurnComplete, state.HistoryItems[3].Type)
 	assert.Equal(t, "turn-42", state.HistoryItems[3].TurnID)
 }
@@ -1818,9 +1819,9 @@ func TestToolCallsKey_Deterministic(t *testing.T) {
 // TestTotalIterationsForCAN_Persists verifies the field survives ContinueAsNew serialization.
 func TestTotalIterationsForCAN_Persists(t *testing.T) {
 	state := SessionState{
-		ConversationID:    "test",
+		ConversationID:        "test",
 		TotalIterationsForCAN: 50,
-		MaxIterations:     20,
+		MaxIterations:         20,
 	}
 	assert.Equal(t, 50, state.TotalIterationsForCAN)
 }
@@ -3266,8 +3267,8 @@ func (s *AgenticWorkflowTestSuite) TestMultiTurn_CachedTokensTracking() {
 	var result WorkflowResult
 	require.NoError(s.T(), s.env.GetWorkflowResult(&result))
 	assert.Equal(s.T(), "shutdown", result.EndReason)
-	assert.Equal(s.T(), 180, result.TotalTokens)       // 50 + 60 + 70
-	assert.Equal(s.T(), 55, result.TotalCachedTokens)   // 0 + 20 + 35
+	assert.Equal(s.T(), 180, result.TotalTokens)      // 50 + 60 + 70
+	assert.Equal(s.T(), 55, result.TotalCachedTokens) // 0 + 20 + 35
 }
 
 // TestMultiTurn_CachedTokensInTurnStatus verifies TotalCachedTokens is

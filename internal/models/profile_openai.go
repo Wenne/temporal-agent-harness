@@ -12,8 +12,8 @@ var openaiProfile = ModelProfile{
 
 // openaiReasoningProfile applies to OpenAI reasoning models (o1, o3, o4, codex).
 var openaiReasoningProfile = ModelProfile{
-	Provider:     "openai",
-	ModelPattern: `^(o1|o3|o4|codex)-`,
+	Provider:               "openai",
+	ModelPattern:           `^(o1|o3|o4|codex)-`,
 	DefaultReasoningEffort: &defaultReasoningEffort,
 	SupportedReasoningEfforts: []ReasoningEffortPreset{
 		{Effort: ReasoningEffortLow, Description: "Fastest responses, least reasoning"},
@@ -29,6 +29,7 @@ func builtinProfiles() []ModelProfile {
 	return []ModelProfile{
 		defaultProfile,
 		anthropicProfile,
+		deepseekProfile,
 		openaiProfile,
 		openaiReasoningProfile,
 	}

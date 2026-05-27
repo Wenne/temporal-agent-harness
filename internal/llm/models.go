@@ -2,6 +2,10 @@ package llm
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"sort"
 	"strings"
@@ -14,7 +18,7 @@ import (
 
 // AvailableModel describes a model returned by a provider's list-models API.
 type AvailableModel struct {
-	Provider    string // "openai" or "anthropic"
+	Provider    string // "openai", "anthropic", or "deepseek"
 	ID          string // model identifier usable in API calls
 	DisplayName string // human-readable name (Anthropic provides this; empty for OpenAI)
 }
@@ -40,11 +44,18 @@ func FetchAvailableModels(ctx context.Context) ([]AvailableModel, error) {
 		}
 	}
 
+	if key := os.Getenv("DEEPSEEK_API_KEY"); key != "" {
+		models, err := fetchDeepSeekModels(ctx, key, os.Getenv("DEEPSEEK_BASE_URL"))
+		if err == nil {
+			all = append(all, models...)
+		}
+	}
+
 	if len(all) == 0 {
 		return nil, nil
 	}
 
-	// Sort: anthropic first, then alphabetical by ID within each provider.
+	// Sort by provider, then alphabetically by ID within each provider.
 	sort.Slice(all, func(i, j int) bool {
 		if all[i].Provider != all[j].Provider {
 			return all[i].Provider < all[j].Provider // "anthropic" < "openai"
@@ -53,6 +64,51 @@ func FetchAvailableModels(ctx context.Context) ([]AvailableModel, error) {
 	})
 
 	return all, nil
+}
+
+type deepSeekModelsResponse struct {
+	Data []struct {
+		ID string `json:"id"`
+	} `json:"data"`
+}
+
+func fetchDeepSeekModels(ctx context.Context, apiKey, baseURL string) ([]AvailableModel, error) {
+	if baseURL == "" {
+		baseURL = defaultDeepSeekBaseURL
+	}
+	endpoint := strings.TrimRight(baseURL, "/") + "/models"
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+apiKey)
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("deepseek models API returned %d: %s", resp.StatusCode, string(body))
+	}
+
+	var parsed deepSeekModelsResponse
+	if err := json.Unmarshal(body, &parsed); err != nil {
+		return nil, err
+	}
+
+	result := make([]AvailableModel, 0, len(parsed.Data))
+	for _, model := range parsed.Data {
+		if strings.HasPrefix(model.ID, "deepseek-") {
+			result = append(result, AvailableModel{Provider: "deepseek", ID: model.ID})
+		}
+	}
+	return result, nil
 }
 
 // fetchOpenAIModels calls the OpenAI Models.List API and returns only chat-

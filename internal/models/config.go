@@ -9,11 +9,11 @@ import (
 //
 // Maps to: codex-rs/core/src/codex.rs SessionConfiguration (model config part)
 type ModelConfig struct {
-	Provider        string  `json:"provider"`                  // "openai" or "anthropic"
-	Model           string  `json:"model"`                     // e.g., "gpt-4o", "claude-sonnet-4.5-20250929"
-	Temperature     float64 `json:"temperature"`               // 0.0 to 2.0
-	MaxTokens       int     `json:"max_tokens"`                // Max tokens to generate
-	ContextWindow   int     `json:"context_window"`            // Max context window size
+	Provider         string           `json:"provider"`                    // "openai", "anthropic", or "deepseek"
+	Model            string           `json:"model"`                       // e.g., "gpt-4o", "claude-sonnet-4.5-20250929"
+	Temperature      float64          `json:"temperature"`                 // 0.0 to 2.0
+	MaxTokens        int              `json:"max_tokens"`                  // Max tokens to generate
+	ContextWindow    int              `json:"context_window"`              // Max context window size
 	ReasoningEffort  ReasoningEffort  `json:"reasoning_effort,omitempty"`  // Reasoning effort level for reasoning models
 	ReasoningSummary ReasoningSummary `json:"reasoning_summary,omitempty"` // Reasoning summary mode (auto/concise/detailed/none)
 }
@@ -114,14 +114,14 @@ const (
 // Maps to: codex-rs/protocol/src/config_types.rs Permissions
 type Permissions struct {
 	ApprovalMode             ApprovalMode      `json:"approval_mode,omitempty"`
-	SandboxMode              string            `json:"sandbox_mode,omitempty"`           // "full-access", "read-only", "workspace-write"
-	SandboxWritableRoots     []string          `json:"sandbox_writable_roots,omitempty"` // Directories writable in workspace-write mode
-	SandboxNetworkAccess     bool              `json:"sandbox_network_access,omitempty"` // Whether network is allowed in sandbox
+	SandboxMode              string            `json:"sandbox_mode,omitempty"`                // "full-access", "read-only", "workspace-write"
+	SandboxWritableRoots     []string          `json:"sandbox_writable_roots,omitempty"`      // Directories writable in workspace-write mode
+	SandboxNetworkAccess     bool              `json:"sandbox_network_access,omitempty"`      // Whether network is allowed in sandbox
 	EnvInherit               string            `json:"env_inherit,omitempty"`                 // "all" (default), "none", "core"
 	EnvIgnoreDefaultExcludes *bool             `json:"env_ignore_default_excludes,omitempty"` // nil = true (default: keep sensitive vars)
 	EnvExclude               []string          `json:"env_exclude,omitempty"`                 // Wildcard patterns to exclude
 	EnvSet                   map[string]string `json:"env_set,omitempty"`                     // Explicit overrides
-	EnvIncludeOnly           []string          `json:"env_include_only,omitempty"`             // Whitelist (if non-empty)
+	EnvIncludeOnly           []string          `json:"env_include_only,omitempty"`            // Whitelist (if non-empty)
 }
 
 // SessionConfiguration configures a complete agentic session.
